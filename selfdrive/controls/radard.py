@@ -13,8 +13,11 @@ from openpilot.common.swaglog import cloudlog
 from openpilot.common.simple_kalman import KF1D
 
 
-# Default lead acceleration decay set to 50% at 1s
-_LEAD_ACCEL_TAU = 1.5
+# Lead acceleration decay: how fast a measured lead accel is assumed to fade
+# in the MPC's prediction. 0.5 retains ~78% after 1s, so sustained lead
+# braking is taken seriously. Upstream's 1.5 retained ~50% after 1s and ~5%
+# after 2s, which undersized the required decel for the whole event.
+_LEAD_ACCEL_TAU = 0.5
 
 # radar tracks
 SPEED, ACCEL = 0, 1     # Kalman filter states enum

@@ -23,7 +23,11 @@ A_CRUISE_MAX_VALS = [1.6, 1.2, 0.8, 0.6]
 A_CRUISE_MAX_VALS_AGGRESSIVE = [2.0, 1.6, 1.2, 0.9]
 A_CRUISE_MAX_BP = [0., 10.0, 25., 40.]
 CONTROL_N_T_IDX = ModelConstants.T_IDXS[:CONTROL_N]
-ALLOW_THROTTLE_THRESHOLD = 0.3
+# tesla-steering-tuning: reverted to the stock 0.4. Our 0.3 loosening (for gap
+# re-closing) also licensed accelerating into slower leads, building excess
+# closing speed that then required a hard terminal brake. The aggressive
+# catch-up curve alone still handles gap re-closing.
+ALLOW_THROTTLE_THRESHOLD = 0.4
 MIN_ALLOW_THROTTLE_SPEED = 2.5
 
 # Lookup table for turns
