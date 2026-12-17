@@ -13,11 +13,12 @@ from openpilot.common.swaglog import cloudlog
 from openpilot.common.simple_kalman import KF1D
 
 
-# Lead acceleration decay: how fast a measured lead accel is assumed to fade
-# in the MPC's prediction. 0.5 retains ~78% after 1s, so sustained lead
-# braking is taken seriously. Upstream's 1.5 retained ~50% after 1s and ~5%
-# after 2s, which undersized the required decel for the whole event.
-_LEAD_ACCEL_TAU = 0.5
+# Default lead acceleration decay set to 50% at 1s
+# tesla-steering-tuning: reverted from 0.5, which extrapolated everyday mild
+# decel (coasting, tap-brakes, Kalman noise) as sustained braking and made
+# the ego over-brake and fall behind. Sustained hard braking is already
+# handled by the adaptive aLeadTau filter below.
+_LEAD_ACCEL_TAU = 1.5
 
 # radar tracks
 SPEED, ACCEL = 0, 1     # Kalman filter states enum

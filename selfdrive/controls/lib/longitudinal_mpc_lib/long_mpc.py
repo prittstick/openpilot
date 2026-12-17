@@ -41,12 +41,13 @@ A_CHANGE_COST = 200.
 # tesla-steering-tuning: commit to decel inside the danger boundary instead of
 # riding it gently. 100 let the accel-change cost (~80 effective) dominate and
 # defer deep braking to a terminal spike; 300 makes boundary violations dear.
+# Note: this only engages genuinely urgent situations - keep the boundary
+# itself at the stock position (LEAD_DANGER_FACTOR below); raising the factor
+# to 0.85 pushed the wall out to the steady gap at any closing speed, which
+# caused hard braking at large gaps.
 DANGER_ZONE_COST = 300.
 CRASH_DISTANCE = .25
-# tesla-steering-tuning: keep the plan at 85% of comfort distance under lead
-# stress instead of riding the 75% edge, leaving margin for prediction error
-# (keeps events out of the stock AEB envelope).
-LEAD_DANGER_FACTOR = 0.85
+LEAD_DANGER_FACTOR = 0.75
 LIMIT_COST = 1e6
 ACADOS_SOLVER_TYPE = 'SQP_RTI'
 
