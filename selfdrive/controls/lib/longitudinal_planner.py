@@ -128,7 +128,18 @@ class LongitudinalPlanner:
     self.v_desired_filter.x = max(0.0, self.v_desired_filter.update(v_ego))
     _, _, _, _, throttle_prob = self.parse_model(sm['modelV2'])
     # Don't clip at low speeds since throttle_prob doesn't account for creep
-    self.allow_throttle = throttle_prob > ALLOW_THROTTLE_THRESHOLD or v_ego <= MIN_ALLOW_THROTTLE_SPEED
+    # tesla-steering-tuning: radar-confirmed pull-away bypass. When the radar
+    # says the lead is accelerating away or already clearly faster, skip the
+    # coast clip so the MPC's anticipatory accel plan is applied immediately
+    # instead of waiting for the vision model's caution to decay (which lagged
+    # the lead pulling away by seconds). Only opens in the safe direction:
+    # toward slower/braking/stationary leads the throttle gate stays in force.
+    lead = sm['radarState'].leadOne
+    lead_pulls_away = (lead.status and lead.modelProb > 0.9 and
+                      (lead.aLeadK > 0.5 or lead.vLeadK > v_ego + 1.0))
+    self.allow_throttle = (throttle_prob > ALLOW_THROTTLE_THRESHOLD or
+                           v_ego <= MIN_ALLOW_THROTTLE_SPEED or
+                           lead_pulls_away)
 
     if not self.allow_throttle:
       clipped_accel_coast = max(accel_coast, accel_clip[0])
